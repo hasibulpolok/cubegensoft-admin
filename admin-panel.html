@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CubeGenSoft — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --navy: #0B1F3A;
+  --navy-mid: #13305A;
+  --navy-light: #1C4480;
+  --navy-deep: #060F1E;
+  --gold: #C89B3C;
+  --gold-light: #E8C06A;
+  --gold-pale: #F5E8C8;
+  --gold-dim: rgba(200,155,60,0.12);
+  --white: #FFFFFF;
+  --off-white: #F8F6F2;
+  --gray-light: #EEEBE4;
+  --gray-mid: #B0ABA0;
+  --gray-dark: #6B6560;
+  --text-dark: #0D1B2E;
+  --sidebar-w: 260px;
+  --topbar-h: 64px;
+  --green: #22C55E;
+  --red: #EF4444;
+  --blue: #3B82F6;
+  --orange: #F97316;
+  --panel-bg: #0E2340;
+  --panel-border: rgba(200,155,60,0.15);
+  --card-bg: #112848;
+  --input-bg: #0B1F3A;
+  --text-muted: rgba(255,255,255,0.45);
+  --text-soft: rgba(255,255,255,0.75);
+}
+
+html, body { height: 100%; overflow: hidden; }
+body { font-family: 'DM Sans', sans-serif; background: var(--navy-deep); color: var(--white); display: flex; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: var(--navy-deep);
+  border-right: 1px solid var(--panel-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 100;
+}
+.sidebar::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, transparent, rgba(200,155,60,0.3) 30%, rgba(200,155,60,0.3) 70%, transparent);
+  pointer-events: none;
+}
+.sidebar-logo {
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--panel-border);
+}
+.logo-cube {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-weight: 700; color: var(--navy); font-size: 16px;
+  box-shadow: 0 0 16px rgba(200,155,60,0.3);
+  flex-shrink: 0;
+}
+.logo-text { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: var(--white); }
+.logo-text span { color: var(--gold); }
+.logo-badge {
+  margin-left: auto;
+  font-size: 9px; font-weight: 600; letter-spacing: 0.08em;
+  background: var(--gold-dim); border: 1px solid rgba(200,155,60,0.3);
+  color: var(--gold); padding: 2px 7px; border-radius: 3px;
+  text-transform: uppercase;
+}
+
+.sidebar-nav { flex: 1; overflow-y: auto; padding: 16px 0; scrollbar-width: none; }
+.sidebar-nav::-webkit-scrollbar { display: none; }
+
+.nav-section-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text-muted); padding: 16px 20px 6px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 20px; cursor: pointer;
+  color: var(--text-soft); font-size: 13.5px; font-weight: 400;
+  transition: all 0.18s ease;
+  position: relative; border-radius: 0;
+  text-decoration: none;
+}
+.nav-item:hover { background: rgba(200,155,60,0.07); color: var(--white); }
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(200,155,60,0.15) 0%, transparent 100%);
+  color: var(--gold);
+  font-weight: 500;
+}
+.nav-item.active::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--gold); border-radius: 0 2px 2px 0;
+}
+.nav-icon {
+  width: 18px; height: 18px; opacity: 0.7; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.nav-item.active .nav-icon, .nav-item:hover .nav-icon { opacity: 1; }
+.nav-badge {
+  margin-left: auto; font-size: 10px; font-weight: 700;
+  background: var(--red); color: white;
+  min-width: 18px; height: 18px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center; padding: 0 5px;
+}
+.nav-badge.gold { background: var(--gold); color: var(--navy); }
+
+.sidebar-footer {
+  border-top: 1px solid var(--panel-border);
+  padding: 16px 20px;
+}
+.admin-user {
+  display: flex; align-items: center; gap: 11px;
+}
+.admin-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--navy-light));
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700;
+  color: white; flex-shrink: 0;
+  border: 2px solid rgba(200,155,60,0.4);
+}
+.admin-info { flex: 1; min-width: 0; }
+.admin-name { font-size: 13px; font-weight: 600; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-role { font-size: 11px; color: var(--gold); margin-top: 1px; }
+.admin-logout {
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--panel-border);
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  color: var(--text-muted); font-size: 14px; transition: all 0.2s;
+  background: none;
+}
+.admin-logout:hover { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.3); color: var(--red); }
+
+/* ── MAIN ── */
+.main {
+  flex: 1; display: flex; flex-direction: column;
+  height: 100vh; overflow: hidden; min-width: 0;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  height: var(--topbar-h); flex-shrink: 0;
+  background: var(--navy-deep);
+  border-bottom: 1px solid var(--panel-border);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 28px;
+}
+.topbar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 600; color: var(--white);
+}
+.topbar-breadcrumb { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.topbar-search {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--panel-bg); border: 1px solid var(--panel-border);
+  border-radius: 8px; padding: 8px 14px; width: 220px;
+  transition: border-color 0.2s;
+}
+.topbar-search:focus-within { border-color: rgba(200,155,60,0.4); }
+.topbar-search input {
+  background: none; border: none; outline: none;
+  color: var(--white); font-size: 13px; width: 100%;
+  font-family: 'DM Sans', sans-serif;
+}
+.topbar-search input::placeholder { color: var(--text-muted); }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.topbar-btn {
+  width: 36px; height: 36px; border-radius: 8px;
+  border: 1px solid var(--panel-border); background: var(--panel-bg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-soft); font-size: 16px;
+  transition: all 0.18s; position: relative;
+}
+.topbar-btn:hover { border-color: rgba(200,155,60,0.4); color: var(--gold); }
+.notif-dot {
+  position: absolute; top: 5px; right: 5px;
+  width: 7px; height: 7px; border-radius: 50%; background: var(--red);
+  border: 1.5px solid var(--navy-deep);
+}
+
+/* ── CONTENT ── */
+.content {
+  flex: 1; overflow-y: auto; padding: 28px;
+  scrollbar-width: thin; scrollbar-color: rgba(200,155,60,0.2) transparent;
+}
+.content::-webkit-scrollbar { width: 5px; }
+.content::-webkit-scrollbar-thumb { background: rgba(200,155,60,0.2); border-radius: 3px; }
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; animation: panelFadeIn 0.25s ease; }
+@keyframes panelFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── DASHBOARD ── */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card-bg); border: 1px solid var(--panel-border);
+  border-radius: 12px; padding: 22px 24px;
+  display: flex; align-items: flex-start; gap: 16px;
+  transition: border-color 0.2s, transform 0.2s;
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(200,155,60,0.04) 0%, transparent 60%);
+  pointer-events: none;
+}
+.stat-card:hover { border-color: rgba(200,155,60,0.3); transform: translateY(-2px); }
+.stat-icon {
+  width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.stat-icon.gold { background: rgba(200,155,60,0.15); }
+.stat-icon.blue { background: rgba(59,130,246,0.15); }
+.stat-icon.green { background: rgba(34,197,94,0.15); }
+.stat-icon.orange { background: rgba(249,115,22,0.15); }
+.stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 700; color: var(--white); line-height: 1;
+}
+.stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.stat-trend {
+  margin-top: 10px; font-size: 11px; font-weight: 600;
+  display: flex; align-items: center; gap: 4px;
+}
+.stat-trend.up { color: var(--green); }
+.stat-trend.down { color: var(--red); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+.card {
+  background: var(--card-bg); border: 1px solid var(--panel-border);
+  border-radius: 12px; padding: 22px 24px;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.card-title { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 600; color: var(--white); }
+.card-action {
+  font-size: 12px; color: var(--gold); cursor: pointer;
+  background: none; border: none; font-family: 'DM Sans', sans-serif;
+  transition: opacity 0.2s;
+}
+.card-action:hover { opacity: 0.7; }
+
+/* Activity list */
+.activity-list { display: flex; flex-direction: column; gap: 14px; }
+.activity-item { display: flex; align-items: flex-start; gap: 12px; }
+.activity-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 6px;
+}
+.activity-dot.gold { background: var(--gold); }
+.activity-dot.green { background: var(--green); }
+.activity-dot.blue { background: var(--blue); }
+.activity-dot.red { background: var(--red); }
+.activity-text { font-size: 13px; color: var(--text-soft); line-height: 1.5; }
+.activity-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* Chart bars */
+.chart-bars {
+  display: flex; align-items: flex-end; gap: 8px;
+  height: 120px; padding-top: 10px;
+}
+.bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; }
+.bar {
+  width: 100%; border-radius: 4px 4px 0 0;
+  background: linear-gradient(to top, var(--gold), var(--gold-light));
+  opacity: 0.8; transition: opacity 0.2s;
+  flex-shrink: 0;
+}
+.bar:hover { opacity: 1; }
+.bar-label { font-size: 10px; color: var(--text-muted); }
+.bar-val { font-size: 10px; color: var(--gold); font-weight: 600; }
+
+/* Traffic donut */
+.donut-wrap { display: flex; align-items: center; gap: 24px; }
+.donut { position: relative; width: 110px; height: 110px; flex-shrink: 0; }
+.donut svg { transform: rotate(-90deg); }
+.donut-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.donut-val { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--white); }
+.donut-sub { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.donut-legend { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-soft); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* Inquiries table */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--text-muted);
+  padding: 0 12px 12px; border-bottom: 1px solid var(--panel-border);
+}
+td { padding: 13px 12px; font-size: 13px; color: var(--text-soft); border-bottom: 1px solid rgba(255,255,255,0.04); }
+tr:hover td { background: rgba(200,155,60,0.04); }
+tr:last-child td { border-bottom: none; }
+.badge {
+  display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: 0.05em;
+  padding: 3px 9px; border-radius: 20px;
+}
+.badge.new { background: rgba(34,197,94,0.15); color: var(--green); }
+.badge.replied { background: rgba(200,155,60,0.15); color: var(--gold); }
+.badge.pending { background: rgba(249,115,22,0.15); color: var(--orange); }
+.badge.closed { background: rgba(255,255,255,0.07); color: var(--text-muted); }
+.badge.published { background: rgba(34,197,94,0.15); color: var(--green); }
+.badge.draft { background: rgba(255,255,255,0.07); color: var(--text-muted); }
+.badge.active { background: rgba(59,130,246,0.15); color: var(--blue); }
+
+/* ── ACTION BAR ── */
+.action-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+}
+.action-bar-left { display: flex; align-items: center; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 500;
+  cursor: pointer; border: none; font-family: 'DM Sans', sans-serif;
+  transition: all 0.18s; text-decoration: none; white-space: nowrap;
+}
+.btn-primary { background: var(--gold); color: var(--navy); }
+.btn-primary:hover { background: var(--gold-light); }
+.btn-outline {
+  background: transparent; color: var(--text-soft);
+  border: 1px solid var(--panel-border);
+}
+.btn-outline:hover { border-color: rgba(200,155,60,0.4); color: var(--gold); }
+.btn-danger { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.btn-danger:hover { background: rgba(239,68,68,0.25); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.filter-input {
+  background: var(--panel-bg); border: 1px solid var(--panel-border);
+  border-radius: 8px; padding: 8px 14px;
+  color: var(--white); font-size: 13px; font-family: 'DM Sans', sans-serif;
+  outline: none; transition: border-color 0.2s; min-width: 180px;
+}
+.filter-input:focus { border-color: rgba(200,155,60,0.4); }
+.filter-input option { background: var(--navy-mid); }
+
+/* ── FORM ELEMENTS ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.form-group { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 12px; font-weight: 600; color: var(--text-soft); letter-spacing: 0.03em; text-transform: uppercase; }
+.form-input {
+  background: var(--input-bg); border: 1px solid var(--panel-border);
+  border-radius: 8px; padding: 10px 14px;
+  color: var(--white); font-size: 13.5px; font-family: 'DM Sans', sans-serif;
+  outline: none; transition: border-color 0.2s; width: 100%;
+}
+.form-input:focus { border-color: rgba(200,155,60,0.5); }
+.form-input option { background: var(--navy-mid); }
+textarea.form-input { resize: vertical; min-height: 120px; }
+.form-note { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(6,15,30,0.85); backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--card-bg); border: 1px solid var(--panel-border);
+  border-radius: 14px; padding: 28px; width: 600px; max-width: 94vw;
+  max-height: 88vh; overflow-y: auto;
+  transform: translateY(20px); transition: transform 0.25s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;
+}
+.modal-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; }
+.modal-close {
+  width: 30px; height: 30px; border-radius: 7px; background: var(--input-bg);
+  border: 1px solid var(--panel-border); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-soft); font-size: 16px; transition: all 0.2s;
+}
+.modal-close:hover { background: rgba(239,68,68,0.15); color: var(--red); }
+.modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--panel-border); }
+
+/* ── TOGGLE ── */
+.toggle-wrap { display: flex; align-items: center; gap: 12px; }
+.toggle {
+  width: 40px; height: 22px; border-radius: 11px; background: var(--panel-border);
+  position: relative; cursor: pointer; transition: background 0.2s;
+  flex-shrink: 0; border: none;
+}
+.toggle.on { background: var(--gold); }
+.toggle::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 16px; height: 16px; border-radius: 50%; background: white;
+  transition: transform 0.2s;
+}
+.toggle.on::after { transform: translateX(18px); }
+.toggle-label { font-size: 13px; color: var(--text-soft); }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+.tab {
+  padding: 8px 16px; border-radius: 7px; font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.18s; color: var(--text-muted);
+  background: none; border: 1px solid transparent;
+}
+.tab:hover { color: var(--text-soft); background: rgba(255,255,255,0.04); }
+.tab.active { background: var(--gold-dim); border-color: rgba(200,155,60,0.3); color: var(--gold); }
+
+/* ── MEDIA GRID ── */
+.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.media-item {
+  background: var(--input-bg); border: 1px solid var(--panel-border);
+  border-radius: 8px; overflow: hidden; cursor: pointer;
+  transition: border-color 0.2s, transform 0.18s;
+  aspect-ratio: 1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; color: var(--text-muted);
+  position: relative; flex-direction: column; gap: 8px;
+}
+.media-item:hover { border-color: rgba(200,155,60,0.4); transform: scale(1.02); }
+.media-item .media-name { font-size: 10px; color: var(--text-muted); text-align: center; padding: 0 8px; }
+.media-item.selected { border-color: var(--gold); }
+.media-upload-btn {
+  border: 2px dashed rgba(200,155,60,0.3) !important;
+  color: var(--gold) !important;
+  cursor: pointer;
+}
+.media-upload-btn:hover { border-color: var(--gold) !important; background: var(--gold-dim) !important; }
+
+/* ── SEO SCORE ── */
+.seo-meter {
+  width: 100%; height: 8px; background: rgba(255,255,255,0.08);
+  border-radius: 4px; overflow: hidden; margin: 6px 0;
+}
+.seo-bar { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.seo-bar.great { background: var(--green); }
+.seo-bar.ok { background: var(--orange); }
+.seo-bar.poor { background: var(--red); }
+
+/* ── NOTIFICATION PANEL ── */
+.notif-list { display: flex; flex-direction: column; gap: 1px; }
+.notif-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.notif-item:last-child { border-bottom: none; }
+.notif-icon {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+}
+.notif-body { flex: 1; }
+.notif-text { font-size: 13px; color: var(--text-soft); line-height: 1.5; }
+.notif-time { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+.notif-unread { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; margin-top: 5px; }
+
+/* ── SETTINGS ── */
+.settings-section { margin-bottom: 32px; }
+.settings-title { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.setting-info { flex: 1; }
+.setting-name { font-size: 13.5px; color: var(--white); font-weight: 500; }
+.setting-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* ── COLOR PICKER ── */
+.color-swatch { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatch {
+  width: 30px; height: 30px; border-radius: 6px; cursor: pointer;
+  border: 2px solid transparent; transition: all 0.18s;
+}
+.swatch.selected { border-color: var(--white); transform: scale(1.15); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .sidebar { display: none; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Util */
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.text-gold { color: var(--gold); }
+.text-muted { color: var(--text-muted); }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.mt-4 { margin-top: 4px; }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mb-16 { margin-bottom: 16px; }
+.divider { height: 1px; background: var(--panel-border); margin: 20px 0; }
+.tag {
+  display: inline-block; font-size: 11px; font-weight: 500;
+  background: rgba(255,255,255,0.06); color: var(--text-muted);
+  padding: 3px 9px; border-radius: 4px; margin: 3px 2px;
+}
+.empty-state {
+  text-align: center; padding: 60px 20px; color: var(--text-muted);
+}
+.empty-icon { font-size: 48px; opacity: 0.4; margin-bottom: 12px; }
+.empty-text { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-cube">C</div>
+    <span class="logo-text">Cube<span>Gen</span>Soft</span>
+    <span class="logo-badge">Admin</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item active" onclick="showPanel('dashboard')">
+      <span class="nav-icon">⬛</span> Dashboard
+    </a>
+    <a class="nav-item" onclick="showPanel('analytics')">
+      <span class="nav-icon">📊</span> Analytics
+    </a>
+
+    <div class="nav-section-label">Content</div>
+    <a class="nav-item" onclick="showPanel('pages')">
+      <span class="nav-icon">📄</span> Pages
+    </a>
+    <a class="nav-item" onclick="showPanel('blog')">
+      <span class="nav-icon">✍️</span> Blog Posts
+      <span class="nav-badge gold">3</span>
+    </a>
+    <a class="nav-item" onclick="showPanel('portfolio')">
+      <span class="nav-icon">🖼️</span> Portfolio
+    </a>
+    <a class="nav-item" onclick="showPanel('services')">
+      <span class="nav-icon">⚙️</span> Services
+    </a>
+    <a class="nav-item" onclick="showPanel('media')">
+      <span class="nav-icon">🗂️</span> Media Library
+    </a>
+
+    <div class="nav-section-label">Customers</div>
+    <a class="nav-item" onclick="showPanel('inquiries')">
+      <span class="nav-icon">✉️</span> Inquiries
+      <span class="nav-badge">7</span>
+    </a>
+    <a class="nav-item" onclick="showPanel('testimonials')">
+      <span class="nav-icon">⭐</span> Testimonials
+    </a>
+
+    <div class="nav-section-label">Marketing</div>
+    <a class="nav-item" onclick="showPanel('seo')">
+      <span class="nav-icon">🔍</span> SEO Manager
+    </a>
+    <a class="nav-item" onclick="showPanel('team')">
+      <span class="nav-icon">👥</span> Team Members
+    </a>
+
+    <div class="nav-section-label">System</div>
+    <a class="nav-item" onclick="showPanel('settings')">
+      <span class="nav-icon">🛠️</span> Settings
+    </a>
+    <a class="nav-item" onclick="showPanel('notifications')">
+      <span class="nav-icon">🔔</span> Notifications
+      <span class="nav-badge">4</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-user">
+      <div class="admin-avatar">P</div>
+      <div class="admin-info">
+        <div class="admin-name">MD Hasibul Bashar</div>
+        <div class="admin-role">CEO & Chairman</div>
+      </div>
+      <button class="admin-logout" title="Logout">⇠</button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-breadcrumb" id="topbar-crumb">Admin → Dashboard</div>
+    </div>
+    <div class="topbar-search">
+      <span style="color:var(--text-muted);font-size:14px">🔍</span>
+      <input type="text" placeholder="Search anything…">
+    </div>
+    <div class="topbar-actions">
+      <button class="topbar-btn" onclick="showPanel('notifications')" title="Notifications">
+        🔔<span class="notif-dot"></span>
+      </button>
+      <button class="topbar-btn" onclick="showPanel('settings')" title="Settings">⚙️</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('addContent')">+ New</button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ──────────── DASHBOARD ──────────── -->
+    <div id="panel-dashboard" class="panel active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon gold">📬</div>
+          <div>
+            <div class="stat-value">47</div>
+            <div class="stat-label">Total Inquiries</div>
+            <div class="stat-trend up">↑ 12% this month</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">👁️</div>
+          <div>
+            <div class="stat-value">8.4K</div>
+            <div class="stat-label">Page Views</div>
+            <div class="stat-trend up">↑ 23% vs last month</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">📝</div>
+          <div>
+            <div class="stat-value">12</div>
+            <div class="stat-label">Blog Posts</div>
+            <div class="stat-trend up">↑ 3 drafts pending</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">💼</div>
+          <div>
+            <div class="stat-value">24</div>
+            <div class="stat-label">Portfolio Items</div>
+            <div class="stat-trend up">↑ 2 added this week</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Monthly Traffic</span>
+            <button class="card-action">View All →</button>
+          </div>
+          <div class="chart-bars">
+            <div class="bar-wrap"><div class="bar-val">2.1K</div><div class="bar" style="height:52%"></div><div class="bar-label">Oct</div></div>
+            <div class="bar-wrap"><div class="bar-val">2.4K</div><div class="bar" style="height:60%"></div><div class="bar-label">Nov</div></div>
+            <div class="bar-wrap"><div class="bar-val">1.9K</div><div class="bar" style="height:47%"></div><div class="bar-label">Dec</div></div>
+            <div class="bar-wrap"><div class="bar-val">3.1K</div><div class="bar" style="height:77%"></div><div class="bar-label">Jan</div></div>
+            <div class="bar-wrap"><div class="bar-val">2.8K</div><div class="bar" style="height:70%"></div><div class="bar-label">Feb</div></div>
+            <div class="bar-wrap"><div class="bar-val">3.4K</div><div class="bar" style="height:85%"></div><div class="bar-label">Mar</div></div>
+            <div class="bar-wrap"><div class="bar-val">4.1K</div><div class="bar" style="height:100%"></div><div class="bar-label">Apr</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Traffic Sources</span>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut">
+              <svg width="110" height="110" viewBox="0 0 110 110">
+                <circle cx="55" cy="55" r="40" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14"/>
+                <circle cx="55" cy="55" r="40" fill="none" stroke="#C89B3C" stroke-width="14" stroke-dasharray="100 152" stroke-linecap="round"/>
+                <circle cx="55" cy="55" r="40" fill="none" stroke="#3B82F6" stroke-width="14" stroke-dasharray="60 192" stroke-dashoffset="-100" stroke-linecap="round"/>
+                <circle cx="55" cy="55" r="40" fill="none" stroke="#22C55E" stroke-width="14" stroke-dasharray="38 214" stroke-dashoffset="-160" stroke-linecap="round"/>
+                <circle cx="55" cy="55" r="40" fill="none" stroke="#F97316" stroke-width="14" stroke-dasharray="54 198" stroke-dashoffset="-198" stroke-linecap="round"/>
+              </svg>
+              <div class="donut-center">
+                <div class="donut-val">8.4K</div>
+                <div class="donut-sub">Visits</div>
+              </div>
+            </div>
+            <div class="donut-legend">
+              <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div> Organic — 40%</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div> Direct — 24%</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Social — 15%</div>
+              <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div> Referral — 21%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Inquiries</span>
+            <button class="card-action" onclick="showPanel('inquiries')">View All →</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Service</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>Rafiqul Islam</td><td>Web Dev</td><td><span class="badge new">New</span></td></tr>
+                <tr><td>Sadia Akter</td><td>SEO</td><td><span class="badge pending">Pending</span></td></tr>
+                <tr><td>Tanvir Ahmed</td><td>App Dev</td><td><span class="badge replied">Replied</span></td></tr>
+                <tr><td>Nusrat Jahan</td><td>Branding</td><td><span class="badge new">New</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recent Activity</span>
+          </div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-dot gold"></div>
+              <div>
+                <div class="activity-text">Blog post <strong>"Top SEO Tips 2025"</strong> published</div>
+                <div class="activity-time">2 hours ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot green"></div>
+              <div>
+                <div class="activity-text">New inquiry from <strong>Rafiqul Islam</strong> (Web Dev)</div>
+                <div class="activity-time">4 hours ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot blue"></div>
+              <div>
+                <div class="activity-text">Portfolio item <strong>"FinTrack App"</strong> added</div>
+                <div class="activity-time">Yesterday</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot red"></div>
+              <div>
+                <div class="activity-text">Services page meta description updated</div>
+                <div class="activity-time">2 days ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot gold"></div>
+              <div>
+                <div class="activity-text">Team member <strong>Arif Hossain</strong> profile added</div>
+                <div class="activity-time">3 days ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── PAGES ──────────── -->
+    <div id="panel-pages" class="panel">
+      <div class="action-bar">
+        <div class="action-bar-left">
+          <select class="filter-input" style="min-width:130px">
+            <option>All Pages</option>
+            <option>Published</option>
+            <option>Draft</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('editPage')">✏️ Edit Page</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Page</th><th>URL</th><th>Last Updated</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Home</strong><br><span class="text-muted" style="font-size:11px">index.html</span></td>
+                <td>/</td><td>Apr 3, 2025</td><td><span class="badge published">Published</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editPage')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>About</strong><br><span class="text-muted" style="font-size:11px">about.html</span></td>
+                <td>/about</td><td>Apr 1, 2025</td><td><span class="badge published">Published</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editPage')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Services</strong><br><span class="text-muted" style="font-size:11px">services.html</span></td>
+                <td>/services</td><td>Mar 28, 2025</td><td><span class="badge published">Published</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editPage')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Portfolio</strong><br><span class="text-muted" style="font-size:11px">portfolio.html</span></td>
+                <td>/portfolio</td><td>Mar 25, 2025</td><td><span class="badge published">Published</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editPage')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Blog</strong><br><span class="text-muted" style="font-size:11px">blog.html</span></td>
+                <td>/blog</td><td>Apr 4, 2025</td><td><span class="badge published">Published</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editPage')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Contact</strong><br><span class="text-muted" style="font-size:11px">contact.html</span></td>
+                <td>/contact</td><td>Mar 20, 2025</td><td><span class="badge published">Published</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editPage')">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── BLOG ──────────── -->
+    <div id="panel-blog" class="panel">
+      <div class="action-bar">
+        <div class="action-bar-left">
+          <select class="filter-input">
+            <option>All Posts</option><option>Published</option><option>Draft</option>
+          </select>
+          <input class="filter-input" placeholder="Search posts…">
+        </div>
+        <button class="btn btn-primary" onclick="openModal('editBlog')">+ New Post</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="setTab(this)">All (12)</button>
+        <button class="tab" onclick="setTab(this)">Published (9)</button>
+        <button class="tab" onclick="setTab(this)">Drafts (3)</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Views</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Top SEO Tips for Bangladesh Businesses in 2025</strong></td>
+                <td><span class="tag">SEO</span></td>
+                <td>Apr 4, 2025</td><td>1,204</td>
+                <td><span class="badge published">Published</span></td>
+                <td style="display:flex;gap:6px;align-items:center">
+                  <button class="btn btn-outline btn-sm" onclick="openModal('editBlog')">Edit</button>
+                  <button class="btn btn-danger btn-sm">Del</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>How Mobile Apps Transform Retail in Dhaka</strong></td>
+                <td><span class="tag">Apps</span></td>
+                <td>Mar 28, 2025</td><td>876</td>
+                <td><span class="badge published">Published</span></td>
+                <td style="display:flex;gap:6px;align-items:center">
+                  <button class="btn btn-outline btn-sm" onclick="openModal('editBlog')">Edit</button>
+                  <button class="btn btn-danger btn-sm">Del</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>The Future of Digital Marketing in South Asia</strong></td>
+                <td><span class="tag">Marketing</span></td>
+                <td>Mar 15, 2025</td><td>542</td>
+                <td><span class="badge draft">Draft</span></td>
+                <td style="display:flex;gap:6px;align-items:center">
+                  <button class="btn btn-outline btn-sm" onclick="openModal('editBlog')">Edit</button>
+                  <button class="btn btn-danger btn-sm">Del</button>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Why Your Brand Needs Professional Graphic Design</strong></td>
+                <td><span class="tag">Design</span></td>
+                <td>Mar 10, 2025</td><td>931</td>
+                <td><span class="badge published">Published</span></td>
+                <td style="display:flex;gap:6px;align-items:center">
+                  <button class="btn btn-outline btn-sm" onclick="openModal('editBlog')">Edit</button>
+                  <button class="btn btn-danger btn-sm">Del</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── PORTFOLIO ──────────── -->
+    <div id="panel-portfolio" class="panel">
+      <div class="action-bar">
+        <div class="action-bar-left">
+          <select class="filter-input">
+            <option>All Categories</option>
+            <option>Web Development</option>
+            <option>App Development</option>
+            <option>Design</option>
+            <option>SEO</option>
+          </select>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('editPortfolio')">+ Add Project</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Project</th><th>Client</th><th>Category</th><th>Year</th><th>Featured</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>FinTrack — Finance Management App</strong></td>
+                <td>ShopBD Ltd.</td>
+                <td><span class="tag">App Dev</span></td><td>2024</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editPortfolio')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>MediCare Dhaka — Hospital Portal</strong></td>
+                <td>MediCare BD</td>
+                <td><span class="tag">Web Dev</span></td><td>2024</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editPortfolio')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>GreenEarth NGO Branding</strong></td>
+                <td>GreenEarth BD</td>
+                <td><span class="tag">Design</span></td><td>2023</td>
+                <td><button class="toggle" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editPortfolio')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>EduPro — Online Learning Platform</strong></td>
+                <td>EduPro Ltd.</td>
+                <td><span class="tag">Web Dev</span></td><td>2023</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editPortfolio')">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── SERVICES ──────────── -->
+    <div id="panel-services" class="panel">
+      <div class="action-bar">
+        <div></div>
+        <button class="btn btn-primary" onclick="openModal('editService')">+ Add Service</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Service</th><th>Short Description</th><th>Price From</th><th>Visible</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>🌐 Web Development</strong></td>
+                <td style="max-width:240px;color:var(--text-muted);font-size:12px">Custom responsive websites built for performance and conversion.</td>
+                <td class="text-gold">৳ 25,000</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editService')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>📱 App Development</strong></td>
+                <td style="max-width:240px;color:var(--text-muted);font-size:12px">iOS & Android apps crafted to scale with your business.</td>
+                <td class="text-gold">৳ 45,000</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editService')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>🔍 SEO Optimization</strong></td>
+                <td style="max-width:240px;color:var(--text-muted);font-size:12px">Rank higher on Google and drive organic traffic that converts.</td>
+                <td class="text-gold">৳ 8,000/mo</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editService')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>📣 Digital Marketing</strong></td>
+                <td style="max-width:240px;color:var(--text-muted);font-size:12px">Facebook, Google & social campaigns that deliver real ROI.</td>
+                <td class="text-gold">৳ 10,000/mo</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editService')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>🎨 Graphics Design & Branding</strong></td>
+                <td style="max-width:240px;color:var(--text-muted);font-size:12px">Logos, brand kits, and visual identities that make you unforgettable.</td>
+                <td class="text-gold">৳ 5,000</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editService')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>💡 IT Consulting</strong></td>
+                <td style="max-width:240px;color:var(--text-muted);font-size:12px">Strategic technology advice tailored to your growth goals.</td>
+                <td class="text-gold">৳ 3,000/hr</td>
+                <td><button class="toggle" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editService')">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── MEDIA ──────────── -->
+    <div id="panel-media" class="panel">
+      <div class="action-bar">
+        <div class="action-bar-left">
+          <select class="filter-input">
+            <option>All Files</option><option>Images</option><option>Documents</option><option>Videos</option>
+          </select>
+        </div>
+        <button class="btn btn-primary">⬆ Upload Files</button>
+      </div>
+      <div class="card">
+        <div class="media-grid">
+          <div class="media-item media-upload-btn">
+            <span>+</span>
+            <span class="media-name">Upload New</span>
+          </div>
+          <div class="media-item">🖼️<span class="media-name">hero-bg.jpg</span></div>
+          <div class="media-item">🖼️<span class="media-name">logo.png</span></div>
+          <div class="media-item selected">🖼️<span class="media-name">team-ceo.jpg</span></div>
+          <div class="media-item">🖼️<span class="media-name">portfolio-1.jpg</span></div>
+          <div class="media-item">🖼️<span class="media-name">portfolio-2.jpg</span></div>
+          <div class="media-item">📄<span class="media-name">company-profile.pdf</span></div>
+          <div class="media-item">🖼️<span class="media-name">service-web.png</span></div>
+          <div class="media-item">🖼️<span class="media-name">service-app.png</span></div>
+          <div class="media-item">🖼️<span class="media-name">blog-cover-1.jpg</span></div>
+          <div class="media-item">🖼️<span class="media-name">blog-cover-2.jpg</span></div>
+          <div class="media-item">📹<span class="media-name">intro-video.mp4</span></div>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:12px;color:var(--text-muted)">12 files · 48.3 MB used of 2 GB</div>
+      </div>
+    </div>
+
+    <!-- ──────────── INQUIRIES ──────────── -->
+    <div id="panel-inquiries" class="panel">
+      <div class="action-bar">
+        <div class="action-bar-left">
+          <select class="filter-input">
+            <option>All Status</option><option>New</option><option>Pending</option><option>Replied</option><option>Closed</option>
+          </select>
+          <select class="filter-input">
+            <option>All Services</option>
+            <option>Web Development</option>
+            <option>App Development</option>
+            <option>SEO</option>
+            <option>Digital Marketing</option>
+            <option>Branding</option>
+          </select>
+        </div>
+        <button class="btn btn-outline">⬇ Export CSV</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Service</th><th>Message (preview)</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Rafiqul Islam</strong></td>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:11px">rafiq@example.com</td>
+                <td><span class="tag">Web Dev</span></td>
+                <td style="max-width:180px;color:var(--text-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">I need an e-commerce site for my clothing brand…</td>
+                <td>Apr 5</td>
+                <td><span class="badge new">New</span></td>
+                <td><button class="btn btn-primary btn-sm" onclick="openModal('replyInquiry')">Reply</button></td>
+              </tr>
+              <tr>
+                <td><strong>Sadia Akter</strong></td>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:11px">sadia@example.com</td>
+                <td><span class="tag">SEO</span></td>
+                <td style="max-width:180px;color:var(--text-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Our website doesn't rank in Google at all…</td>
+                <td>Apr 4</td>
+                <td><span class="badge pending">Pending</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('replyInquiry')">View</button></td>
+              </tr>
+              <tr>
+                <td><strong>Tanvir Ahmed</strong></td>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:11px">tanvir@example.com</td>
+                <td><span class="tag">App Dev</span></td>
+                <td style="max-width:180px;color:var(--text-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Want to build a food delivery app for Dhaka…</td>
+                <td>Apr 3</td>
+                <td><span class="badge replied">Replied</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('replyInquiry')">View</button></td>
+              </tr>
+              <tr>
+                <td><strong>Nusrat Jahan</strong></td>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:11px">nusrat@example.com</td>
+                <td><span class="tag">Branding</span></td>
+                <td style="max-width:180px;color:var(--text-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Looking for full brand identity package…</td>
+                <td>Apr 2</td>
+                <td><span class="badge new">New</span></td>
+                <td><button class="btn btn-primary btn-sm" onclick="openModal('replyInquiry')">Reply</button></td>
+              </tr>
+              <tr>
+                <td><strong>Karim Uddin</strong></td>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:11px">karim@example.com</td>
+                <td><span class="tag">Marketing</span></td>
+                <td style="max-width:180px;color:var(--text-muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Need Facebook Ads management for my shop…</td>
+                <td>Apr 1</td>
+                <td><span class="badge closed">Closed</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('replyInquiry')">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── TESTIMONIALS ──────────── -->
+    <div id="panel-testimonials" class="panel">
+      <div class="action-bar">
+        <div></div>
+        <button class="btn btn-primary" onclick="openModal('editTestimonial')">+ Add Testimonial</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Client</th><th>Quote (preview)</th><th>Rating</th><th>Visible</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>Imran Hossain</strong><br><span style="font-size:11px;color:var(--text-muted)">CEO, ShopBD</span></td>
+                <td style="max-width:240px;color:var(--text-muted);font-size:12px">CubeGenSoft delivered our e-commerce platform ahead of schedule…</td>
+                <td>⭐⭐⭐⭐⭐</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editTestimonial')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Dr. Fahmida Begum</strong><br><span style="font-size:11px;color:var(--text-muted)">Director, MediCare</span></td>
+                <td style="max-width:240px;color:var(--text-muted);font-size:12px">Their SEO work tripled our patient inquiries within 90 days…</td>
+                <td>⭐⭐⭐⭐⭐</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editTestimonial')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Zahirul Islam</strong><br><span style="font-size:11px;color:var(--text-muted)">Founder, ZahirTech</span></td>
+                <td style="max-width:240px;color:var(--text-muted);font-size:12px">The mobile app they built for us is flawless. Highly recommend…</td>
+                <td>⭐⭐⭐⭐</td>
+                <td><button class="toggle" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editTestimonial')">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── SEO ──────────── -->
+    <div id="panel-seo" class="panel">
+      <div class="card mb-16" style="margin-bottom:16px">
+        <div class="card-header">
+          <span class="card-title">Global SEO Settings</span>
+          <button class="btn btn-primary btn-sm">Save Changes</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Site Name</label>
+            <input class="form-input" value="CubeGenSoft – Innovative Software Solutions">
+          </div>
+          <div class="form-group">
+            <label>Default Meta Keywords</label>
+            <input class="form-input" value="software company Dhaka, web development Bangladesh, app development">
+          </div>
+          <div class="form-group full">
+            <label>Default Meta Description</label>
+            <input class="form-input" value="CubeGenSoft is a full-service software company in Dhaka, Bangladesh delivering web development, mobile apps, SEO, digital marketing, and creative design.">
+            <span class="form-note">148 / 160 characters — ✅ Good length</span>
+          </div>
+          <div class="form-group">
+            <label>OG Image URL</label>
+            <input class="form-input" placeholder="/images/og-default.jpg">
+          </div>
+          <div class="form-group">
+            <label>Google Analytics ID</label>
+            <input class="form-input" placeholder="G-XXXXXXXXXX" style="font-family:'JetBrains Mono',monospace">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Per-Page SEO Health</span></div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:500">Home (index.html)</span>
+              <span style="font-size:12px" class="text-green">92/100 — Great</span>
+            </div>
+            <div class="seo-meter"><div class="seo-bar great" style="width:92%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:500">Services (services.html)</span>
+              <span style="font-size:12px" class="text-green">88/100 — Great</span>
+            </div>
+            <div class="seo-meter"><div class="seo-bar great" style="width:88%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:500">Blog (blog.html)</span>
+              <span style="font-size:12px;color:var(--orange)">71/100 — Needs Work</span>
+            </div>
+            <div class="seo-meter"><div class="seo-bar ok" style="width:71%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:500">Portfolio (portfolio.html)</span>
+              <span style="font-size:12px" class="text-green">85/100 — Good</span>
+            </div>
+            <div class="seo-meter"><div class="seo-bar great" style="width:85%"></div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:500">Contact (contact.html)</span>
+              <span style="font-size:12px;color:var(--red)">54/100 — Poor</span>
+            </div>
+            <div class="seo-meter"><div class="seo-bar poor" style="width:54%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── TEAM ──────────── -->
+    <div id="panel-team" class="panel">
+      <div class="action-bar">
+        <div></div>
+        <button class="btn btn-primary" onclick="openModal('editTeam')">+ Add Member</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Member</th><th>Role</th><th>Department</th><th>Since</th><th>Show on Site</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><strong>MD Hasibul Bashar Polok</strong></td>
+                <td>CEO & Chairman</td><td>Executive</td><td>2019</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editTeam')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Arif Hossain</strong></td>
+                <td>Lead Developer</td><td>Engineering</td><td>2020</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editTeam')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Sumaiya Rahman</strong></td>
+                <td>UI/UX Designer</td><td>Design</td><td>2021</td>
+                <td><button class="toggle on" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editTeam')">Edit</button></td>
+              </tr>
+              <tr>
+                <td><strong>Nazmul Hasan</strong></td>
+                <td>SEO Specialist</td><td>Marketing</td><td>2022</td>
+                <td><button class="toggle" onclick="this.classList.toggle('on')"></button></td>
+                <td><button class="btn btn-outline btn-sm" onclick="openModal('editTeam')">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── ANALYTICS ──────────── -->
+    <div id="panel-analytics" class="panel">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon blue">👁️</div><div><div class="stat-value">8,412</div><div class="stat-label">Total Page Views</div><div class="stat-trend up">↑ 23%</div></div></div>
+        <div class="stat-card"><div class="stat-icon gold">👤</div><div><div class="stat-value">3,104</div><div class="stat-label">Unique Visitors</div><div class="stat-trend up">↑ 18%</div></div></div>
+        <div class="stat-card"><div class="stat-icon green">⏱️</div><div><div class="stat-value">2m 41s</div><div class="stat-label">Avg. Session Duration</div><div class="stat-trend up">↑ 8%</div></div></div>
+        <div class="stat-card"><div class="stat-icon orange">📉</div><div><div class="stat-value">38.2%</div><div class="stat-label">Bounce Rate</div><div class="stat-trend down">↓ 4% (better)</div></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Top Pages</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Page</th><th>Views</th><th>Avg. Time</th></tr></thead>
+              <tbody>
+                <tr><td>/ (Home)</td><td>3,120</td><td>3m 12s</td></tr>
+                <tr><td>/services</td><td>1,840</td><td>2m 48s</td></tr>
+                <tr><td>/portfolio</td><td>1,302</td><td>2m 05s</td></tr>
+                <tr><td>/blog</td><td>980</td><td>4m 22s</td></tr>
+                <tr><td>/contact</td><td>720</td><td>1m 30s</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Top Countries</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Country</th><th>Sessions</th><th>%</th></tr></thead>
+              <tbody>
+                <tr><td>🇧🇩 Bangladesh</td><td>2,104</td><td>67.8%</td></tr>
+                <tr><td>🇸🇦 Saudi Arabia</td><td>312</td><td>10.1%</td></tr>
+                <tr><td>🇦🇪 UAE</td><td>201</td><td>6.5%</td></tr>
+                <tr><td>🇬🇧 United Kingdom</td><td>145</td><td>4.7%</td></tr>
+                <tr><td>🇺🇸 United States</td><td>138</td><td>4.4%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── NOTIFICATIONS ──────────── -->
+    <div id="panel-notifications" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">All Notifications</span>
+          <button class="card-action">Mark all read</button>
+        </div>
+        <div class="notif-list">
+          <div class="notif-item">
+            <div class="notif-icon" style="background:rgba(34,197,94,0.12)">✉️</div>
+            <div class="notif-body">
+              <div class="notif-text"><strong>New inquiry</strong> from Rafiqul Islam — Web Development project</div>
+              <div class="notif-time">2 minutes ago</div>
+            </div>
+            <div class="notif-unread"></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon" style="background:rgba(200,155,60,0.12)">✍️</div>
+            <div class="notif-body">
+              <div class="notif-text">Blog post <strong>"Top SEO Tips 2025"</strong> successfully published</div>
+              <div class="notif-time">2 hours ago</div>
+            </div>
+            <div class="notif-unread"></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon" style="background:rgba(59,130,246,0.12)">👤</div>
+            <div class="notif-body">
+              <div class="notif-text">New testimonial submitted by <strong>Zahirul Islam</strong> — pending approval</div>
+              <div class="notif-time">5 hours ago</div>
+            </div>
+            <div class="notif-unread"></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon" style="background:rgba(249,115,22,0.12)">🔍</div>
+            <div class="notif-body">
+              <div class="notif-text">SEO alert: Contact page score dropped to <strong>54/100</strong> — review recommended</div>
+              <div class="notif-time">Yesterday</div>
+            </div>
+            <div class="notif-unread"></div>
+          </div>
+          <div class="notif-item">
+            <div class="notif-icon" style="background:rgba(200,155,60,0.08)">📊</div>
+            <div class="notif-body">
+              <div class="notif-text">Monthly traffic report ready — <strong>8,412 total views</strong> this month</div>
+              <div class="notif-time">2 days ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────────── SETTINGS ──────────── -->
+    <div id="panel-settings" class="panel">
+      <div class="grid-2">
+        <div>
+          <div class="card mb-16" style="margin-bottom:16px">
+            <div class="settings-section">
+              <div class="settings-title">Company Info</div>
+              <div class="form-group">
+                <label>Company Name</label>
+                <input class="form-input" value="CubeGenSoft">
+              </div>
+              <div class="form-group">
+                <label>CEO / Chairman</label>
+                <input class="form-input" value="MD Hasibul Bashar Polok">
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input class="form-input" value="info@cubegensoft.com" type="email">
+              </div>
+              <div class="form-group">
+                <label>Phone / WhatsApp</label>
+                <input class="form-input" value="+880 1XXX-XXXXXX" type="tel">
+              </div>
+              <div class="form-group">
+                <label>Address</label>
+                <input class="form-input" value="Dhaka, Bangladesh">
+              </div>
+              <button class="btn btn-primary">Save Changes</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="settings-section">
+              <div class="settings-title">Social Media Links</div>
+              <div class="form-group">
+                <label>Facebook</label>
+                <input class="form-input" placeholder="https://facebook.com/cubegensoft">
+              </div>
+              <div class="form-group">
+                <label>LinkedIn</label>
+                <input class="form-input" placeholder="https://linkedin.com/company/cubegensoft">
+              </div>
+              <div class="form-group">
+                <label>Twitter / X</label>
+                <input class="form-input" placeholder="https://twitter.com/cubegensoft">
+              </div>
+              <div class="form-group">
+                <label>YouTube</label>
+                <input class="form-input" placeholder="https://youtube.com/@cubegensoft">
+              </div>
+              <button class="btn btn-primary">Save Links</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card mb-16" style="margin-bottom:16px">
+            <div class="settings-section">
+              <div class="settings-title">Site Preferences</div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-name">Maintenance Mode</div>
+                  <div class="setting-desc">Show a maintenance notice to visitors</div>
+                </div>
+                <button class="toggle" onclick="this.classList.toggle('on')"></button>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-name">Contact Form Emails</div>
+                  <div class="setting-desc">Receive email for each new inquiry</div>
+                </div>
+                <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-name">Show Trusted Client Logos</div>
+                  <div class="setting-desc">Display the trusted-by band on homepage</div>
+                </div>
+                <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <div class="setting-name">Live Chat Widget</div>
+                  <div class="setting-desc">Enable WhatsApp chat button on all pages</div>
+                </div>
+                <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="settings-section">
+              <div class="settings-title">Admin Account</div>
+              <div class="form-group">
+                <label>Admin Name</label>
+                <input class="form-input" value="MD Hasibul Bashar Polok">
+              </div>
+              <div class="form-group">
+                <label>Admin Email</label>
+                <input class="form-input" value="admin@cubegensoft.com" type="email">
+              </div>
+              <div class="form-group">
+                <label>Current Password</label>
+                <input class="form-input" type="password" placeholder="••••••••">
+              </div>
+              <div class="form-group">
+                <label>New Password</label>
+                <input class="form-input" type="password" placeholder="••••••••">
+              </div>
+              <button class="btn btn-primary">Update Account</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ──────────── MODALS ──────────── -->
+
+<!-- Edit Blog Post Modal -->
+<div class="modal-overlay" id="modal-editBlog">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📝 Blog Post Editor</div>
+      <button class="modal-close" onclick="closeModal('editBlog')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Post Title</label>
+        <input class="form-input" placeholder="Enter a compelling blog title…">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select class="form-input">
+          <option>SEO</option><option>Web Development</option><option>App Development</option>
+          <option>Digital Marketing</option><option>Design</option><option>IT Consulting</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Author</label>
+        <input class="form-input" value="MD Hasibul Bashar Polok">
+      </div>
+      <div class="form-group full">
+        <label>Meta Description</label>
+        <input class="form-input" placeholder="Short description for search engines (max 160 chars)">
+        <span class="form-note">Keep under 160 characters for best SEO results</span>
+      </div>
+      <div class="form-group full">
+        <label>Tags (comma separated)</label>
+        <input class="form-input" placeholder="SEO, Google, Bangladesh, digital marketing">
+      </div>
+      <div class="form-group full">
+        <label>Blog Content</label>
+        <textarea class="form-input" style="min-height:160px" placeholder="Write your blog content here…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Cover Image URL</label>
+        <input class="form-input" placeholder="/images/blog-cover.jpg">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select class="form-input"><option>Draft</option><option>Published</option></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('editBlog')">Cancel</button>
+      <button class="btn btn-outline">Save Draft</button>
+      <button class="btn btn-primary">Publish Post</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reply Inquiry Modal -->
+<div class="modal-overlay" id="modal-replyInquiry">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✉️ Inquiry Details</div>
+      <button class="modal-close" onclick="closeModal('replyInquiry')">✕</button>
+    </div>
+    <div class="card" style="background:var(--input-bg);margin-bottom:16px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px">
+        <div><span class="text-muted">From:</span> <strong>Rafiqul Islam</strong></div>
+        <div><span class="text-muted">Email:</span> rafiq@example.com</div>
+        <div><span class="text-muted">Service:</span> <span class="tag">Web Development</span></div>
+        <div><span class="text-muted">Received:</span> Apr 5, 2025 — 09:32 AM</div>
+        <div class="form-group full" style="margin-bottom:0;grid-column:1/-1">
+          <span class="text-muted" style="font-size:12px;display:block;margin-bottom:6px">Message:</span>
+          <div style="color:var(--text-soft);line-height:1.7">I need an e-commerce site for my clothing brand. I want product listings, a cart, payment gateway integration (bKash / Nagad), and an admin panel. Looking for a modern, mobile-friendly design. Budget is flexible if quality is right. Please share your portfolio for e-commerce projects.</div>
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Reply Message</label>
+      <textarea class="form-input" style="min-height:140px" placeholder="Type your reply to this inquiry…"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Update Status</label>
+      <select class="form-input">
+        <option>New</option><option selected>Replied</option><option>Pending</option><option>Closed</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" onclick="closeModal('replyInquiry')">Mark Closed</button>
+      <button class="btn btn-outline" onclick="closeModal('replyInquiry')">Cancel</button>
+      <button class="btn btn-primary">Send Reply</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Page Modal -->
+<div class="modal-overlay" id="modal-editPage">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📄 Edit Page — Home</div>
+      <button class="modal-close" onclick="closeModal('editPage')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Page Title (Browser Tab)</label>
+      <input class="form-input" value="CubeGenSoft – Innovative Software Solutions | Dhaka, Bangladesh">
+    </div>
+    <div class="form-group">
+      <label>Meta Description</label>
+      <textarea class="form-input" style="min-height:80px">CubeGenSoft is a full-service software company in Dhaka, Bangladesh delivering web development, mobile apps, SEO, digital marketing, and creative design.</textarea>
+      <span class="form-note">148 / 160 characters</span>
+    </div>
+    <div class="form-group">
+      <label>Hero Headline</label>
+      <input class="form-input" value="Building Digital Futures That Last">
+    </div>
+    <div class="form-group">
+      <label>Hero Sub-Description</label>
+      <textarea class="form-input" style="min-height:80px">We craft high-performance websites, mobile apps, and digital strategies for ambitious businesses across Bangladesh and beyond.</textarea>
+    </div>
+    <div class="form-group">
+      <label>Primary CTA Button Text</label>
+      <input class="form-input" value="Start Your Project →">
+    </div>
+    <div class="form-group">
+      <label>Secondary CTA Button Text</label>
+      <input class="form-input" value="View Our Work">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('editPage')">Cancel</button>
+      <button class="btn btn-primary">Save Page</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Portfolio Modal -->
+<div class="modal-overlay" id="modal-editPortfolio">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🖼️ Portfolio Project</div>
+      <button class="modal-close" onclick="closeModal('editPortfolio')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Project Name</label>
+        <input class="form-input" placeholder="e.g. FinTrack — Finance Management App">
+      </div>
+      <div class="form-group">
+        <label>Client Name</label>
+        <input class="form-input" placeholder="e.g. ShopBD Ltd.">
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <select class="form-input">
+          <option>Web Development</option><option>App Development</option>
+          <option>Design & Branding</option><option>SEO</option><option>Digital Marketing</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Project Description</label>
+        <textarea class="form-input" placeholder="Describe the project, tech used, and results achieved…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Cover Image URL</label>
+        <input class="form-input" placeholder="/images/portfolio-fintrack.jpg">
+      </div>
+      <div class="form-group">
+        <label>Project URL (optional)</label>
+        <input class="form-input" placeholder="https://fintrack.com">
+      </div>
+      <div class="form-group">
+        <label>Year Completed</label>
+        <input class="form-input" type="number" value="2024">
+      </div>
+      <div class="form-group">
+        <label>Tags</label>
+        <input class="form-input" placeholder="React, Node.js, bKash API">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('editPortfolio')">Cancel</button>
+      <button class="btn btn-primary">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Service Modal -->
+<div class="modal-overlay" id="modal-editService">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ Edit Service</div>
+      <button class="modal-close" onclick="closeModal('editService')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Service Name</label>
+      <input class="form-input" value="Web Development">
+    </div>
+    <div class="form-group">
+      <label>Short Description (card)</label>
+      <textarea class="form-input" style="min-height:80px">Custom responsive websites built for performance, speed, and conversion. From landing pages to full enterprise solutions.</textarea>
+    </div>
+    <div class="form-group">
+      <label>Full Description</label>
+      <textarea class="form-input" placeholder="Detailed description shown on the services page…"></textarea>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Starting Price (BDT)</label>
+        <input class="form-input" value="25000">
+      </div>
+      <div class="form-group">
+        <label>Icon / Emoji</label>
+        <input class="form-input" value="🌐">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Key Features (one per line)</label>
+      <textarea class="form-input" style="min-height:100px">Responsive design
+SEO-friendly code
+Fast loading speed
+CMS integration
+6 months support</textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('editService')">Cancel</button>
+      <button class="btn btn-primary">Save Service</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Testimonial Modal -->
+<div class="modal-overlay" id="modal-editTestimonial">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">⭐ Edit Testimonial</div>
+      <button class="modal-close" onclick="closeModal('editTestimonial')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Client Name</label>
+        <input class="form-input" placeholder="e.g. Imran Hossain">
+      </div>
+      <div class="form-group">
+        <label>Position & Company</label>
+        <input class="form-input" placeholder="e.g. CEO, ShopBD">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Testimonial Quote</label>
+      <textarea class="form-input" placeholder="What did the client say about your work?"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Star Rating</label>
+      <select class="form-input"><option>5 Stars</option><option>4 Stars</option><option>3 Stars</option></select>
+    </div>
+    <div class="form-group">
+      <label>Client Photo URL (optional)</label>
+      <input class="form-input" placeholder="/images/client-imran.jpg">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('editTestimonial')">Cancel</button>
+      <button class="btn btn-primary">Save Testimonial</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Team Modal -->
+<div class="modal-overlay" id="modal-editTeam">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👥 Team Member</div>
+      <button class="modal-close" onclick="closeModal('editTeam')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input class="form-input" placeholder="e.g. Arif Hossain">
+      </div>
+      <div class="form-group">
+        <label>Job Title</label>
+        <input class="form-input" placeholder="e.g. Lead Developer">
+      </div>
+      <div class="form-group">
+        <label>Department</label>
+        <select class="form-input">
+          <option>Executive</option><option>Engineering</option><option>Design</option>
+          <option>Marketing</option><option>Sales</option><option>Support</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Year Joined</label>
+        <input class="form-input" type="number" value="2022">
+      </div>
+      <div class="form-group full">
+        <label>Short Bio</label>
+        <textarea class="form-input" placeholder="Brief professional bio for the team page…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Profile Photo URL</label>
+        <input class="form-input" placeholder="/images/team-arif.jpg">
+      </div>
+      <div class="form-group">
+        <label>LinkedIn URL</label>
+        <input class="form-input" placeholder="https://linkedin.com/in/arif-hossain">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('editTeam')">Cancel</button>
+      <button class="btn btn-primary">Save Member</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Content Quick Modal -->
+<div class="modal-overlay" id="modal-addContent">
+  <div class="modal" style="width:420px">
+    <div class="modal-header">
+      <div class="modal-title">+ Create New</div>
+      <button class="modal-close" onclick="closeModal('addContent')">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <button class="btn btn-outline" style="padding:20px;flex-direction:column;gap:8px;height:auto" onclick="closeModal('addContent');openModal('editBlog')">
+        <span style="font-size:28px">✍️</span>
+        <span>Blog Post</span>
+      </button>
+      <button class="btn btn-outline" style="padding:20px;flex-direction:column;gap:8px;height:auto" onclick="closeModal('addContent');openModal('editPortfolio')">
+        <span style="font-size:28px">🖼️</span>
+        <span>Portfolio Item</span>
+      </button>
+      <button class="btn btn-outline" style="padding:20px;flex-direction:column;gap:8px;height:auto" onclick="closeModal('addContent');openModal('editService')">
+        <span style="font-size:28px">⚙️</span>
+        <span>Service</span>
+      </button>
+      <button class="btn btn-outline" style="padding:20px;flex-direction:column;gap:8px;height:auto" onclick="closeModal('addContent');openModal('editTeam')">
+        <span style="font-size:28px">👥</span>
+        <span>Team Member</span>
+      </button>
+      <button class="btn btn-outline" style="padding:20px;flex-direction:column;gap:8px;height:auto" onclick="closeModal('addContent');openModal('editTestimonial')">
+        <span style="font-size:28px">⭐</span>
+        <span>Testimonial</span>
+      </button>
+      <button class="btn btn-outline" style="padding:20px;flex-direction:column;gap:8px;height:auto" onclick="closeModal('addContent');showPanel('media')">
+        <span style="font-size:28px">🗂️</span>
+        <span>Media File</span>
+      </button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('addContent')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Panel Navigation
+const titles = {
+  dashboard: ['Dashboard', 'Admin → Dashboard'],
+  analytics: ['Analytics', 'Admin → Analytics'],
+  pages: ['Pages', 'Admin → Content → Pages'],
+  blog: ['Blog Posts', 'Admin → Content → Blog Posts'],
+  portfolio: ['Portfolio', 'Admin → Content → Portfolio'],
+  services: ['Services', 'Admin → Content → Services'],
+  media: ['Media Library', 'Admin → Content → Media Library'],
+  inquiries: ['Inquiries', 'Admin → Customers → Inquiries'],
+  testimonials: ['Testimonials', 'Admin → Customers → Testimonials'],
+  seo: ['SEO Manager', 'Admin → Marketing → SEO'],
+  team: ['Team Members', 'Admin → Marketing → Team'],
+  settings: ['Settings', 'Admin → System → Settings'],
+  notifications: ['Notifications', 'Admin → System → Notifications'],
+};
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+
+  const t = titles[id] || [id, 'Admin → ' + id];
+  document.getElementById('topbar-title').textContent = t[0];
+  document.getElementById('topbar-crumb').textContent = t[1];
+
+  // highlight nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) {
+      n.classList.add('active');
+    }
+  });
+}
+
+// Modal
+function openModal(id) {
+  document.getElementById('modal-' + id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById('modal-' + id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('open');
+    }
+  });
+});
+
+// Tabs
+function setTab(el) {
+  el.closest('.tabs').querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
